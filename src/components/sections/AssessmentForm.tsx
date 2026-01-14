@@ -131,8 +131,8 @@ const AssessmentForm = () => {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="phone">Phone (Optional)</Label>
-                      <Input id="phone" name="phone" type="tel" placeholder="0400 000 000" />
+                      <Label htmlFor="phone">Phone *</Label>
+                      <Input id="phone" name="phone" type="tel" placeholder="0400 000 000" required />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="state">State & Council *</Label>
