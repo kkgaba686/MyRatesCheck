@@ -2,31 +2,64 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ArrowRight, CheckCircle2, Shield, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+
+const australianStates = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"];
+
+const formSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
+  email: z.string().email("Please enter a valid email address"),
+  phone: z
+    .string()
+    .regex(/^(\+61|0)[2-478](\d{8}|\d{4}\s?\d{4})$|^(\+61|0)4\d{2}\s?\d{3}\s?\d{3}$|^(\+61|0)4\d{8}$/, 
+      "Please enter a valid Australian phone number (e.g., 0400 000 000 or 02 1234 5678)"),
+  state: z.string().min(2, "Please enter your state and council"),
+  address: z
+    .string()
+    .min(10, "Please enter a complete address")
+    .max(200, "Address is too long")
+    .regex(
+      new RegExp(`^\\d+.*\\s+(${australianStates.join("|")})\\s+\\d{4}$`, "i"),
+      "Please enter a valid Australian address (e.g., 123 Example Street, Suburb VIC 3000)"
+    ),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 const AssessmentForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      state: "",
+      address: "",
+    },
+  });
+
+  const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const data = {
-      name: formData.get('name') as string,
-      email: formData.get('email') as string,
-      phone: formData.get('phone') as string,
-      state: formData.get('state') as string,
-      address: formData.get('address') as string,
-    };
-
     try {
-      const { data: responseData, error } = await supabase.functions.invoke('submit-form', {
+      const { error } = await supabase.functions.invoke('submit-form', {
         body: data,
       });
 
@@ -117,52 +150,99 @@ const AssessmentForm = () => {
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full Name *</Label>
-                      <Input id="name" name="name" placeholder="John Smith" required />
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Full Name *</FormLabel>
+                            <FormControl>
+                              <Input placeholder="John Smith" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email Address *</FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="john@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email Address *</Label>
-                      <Input id="email" name="email" type="email" placeholder="john@example.com" required />
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Phone *</FormLabel>
+                            <FormControl>
+                              <Input type="tel" placeholder="0400 000 000" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="state"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>State & Council *</FormLabel>
+                            <FormControl>
+                              <Input placeholder="VIC - Melbourne City" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </div>
-                  </div>
 
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone *</Label>
-                      <Input id="phone" name="phone" type="tel" placeholder="0400 000 000" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="state">State & Council *</Label>
-                      <Input id="state" name="state" placeholder="VIC - Melbourne City" required />
-                    </div>
-                  </div>
+                    <FormField
+                      control={form.control}
+                      name="address"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Property Address *</FormLabel>
+                          <FormControl>
+                            <Input placeholder="123 Example Street, Suburb VIC 3000" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <div className="space-y-2">
-                    <Label htmlFor="address">Property Address *</Label>
-                    <Input id="address" name="address" placeholder="123 Example Street, Suburb VIC 3000" required />
-                  </div>
+                    <Button type="submit" variant="accent" size="xl" className="w-full group" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          Submit Request
+                          <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                        </>
+                      )}
+                    </Button>
 
-                  <Button type="submit" variant="accent" size="xl" className="w-full group" disabled={isSubmitting}>
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        Submitting...
-                      </>
-                    ) : (
-                      <>
-                        Submit Request
-                        <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                      </>
-                    )}
-                  </Button>
-
-                  <p className="text-xs text-muted-foreground text-center">
-                    By submitting, you agree to our terms of service and privacy policy.
-                  </p>
-                </form>
+                    <p className="text-xs text-muted-foreground text-center">
+                      By submitting, you agree to our terms of service and privacy policy.
+                    </p>
+                  </form>
+                </Form>
               )}
             </motion.div>
           </div>
