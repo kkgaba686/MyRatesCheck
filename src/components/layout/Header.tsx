@@ -23,7 +23,7 @@ const Header = () => {
               <Shield className="w-5 h-5 text-accent-foreground" />
             </div>
             <span className="font-bold text-lg text-foreground hidden sm:block">
-              Council Rate Review
+              MyRatesCheck
             </span>
           </a>
 
@@ -42,9 +42,11 @@ const Header = () => {
 
           {/* CTA */}
           <div className="hidden md:block">
-            <Button variant="accent" size="default">
-              Start Assessment
-            </Button>
+            <a href="#how-it-works">
+              <Button variant="accent" size="default">
+                Learn How It Works
+              </Button>
+            </a>
           </div>
 
           {/* Mobile menu button */}
@@ -79,9 +81,11 @@ const Header = () => {
                   {link.label}
                 </a>
               ))}
-              <Button variant="accent" className="mt-2">
-                Start Assessment
-              </Button>
+              <a href="#how-it-works" onClick={() => setIsOpen(false)}>
+                <Button variant="accent" className="mt-2 w-full">
+                  Learn How It Works
+                </Button>
+              </a>
             </nav>
           </motion.div>
         )}
