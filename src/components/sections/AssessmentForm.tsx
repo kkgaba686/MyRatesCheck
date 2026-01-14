@@ -1,10 +1,56 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, CheckCircle2, Shield } from "lucide-react";
+import { ArrowRight, CheckCircle2, Shield, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const AssessmentForm = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      name: formData.get('name') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      state: formData.get('state') as string,
+      address: formData.get('address') as string,
+    };
+
+    try {
+      const { data: responseData, error } = await supabase.functions.invoke('submit-form', {
+        body: data,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      setIsSubmitted(true);
+      toast({
+        title: "Request Submitted!",
+        description: "We'll review your details and get back to you within a few days.",
+      });
+    } catch (error) {
+      console.error('Form submission error:', error);
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your request. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section id="assessment-form" className="py-24 bg-secondary/50">
       <div className="container mx-auto px-4">
@@ -60,43 +106,64 @@ const AssessmentForm = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              <form className="space-y-6">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Full Name *</Label>
-                    <Input id="name" placeholder="John Smith" required />
+              {isSubmitted ? (
+                <div className="text-center py-12">
+                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 mb-6">
+                    <CheckCircle2 className="w-8 h-8 text-accent" />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address *</Label>
-                    <Input id="email" type="email" placeholder="john@example.com" required />
-                  </div>
+                  <h3 className="text-2xl font-bold text-foreground mb-3">Thank You!</h3>
+                  <p className="text-muted-foreground">
+                    Your request has been submitted. We'll be in touch within a few days.
+                  </p>
                 </div>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone (Optional)</Label>
-                    <Input id="phone" type="tel" placeholder="0400 000 000" />
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Full Name *</Label>
+                      <Input id="name" name="name" placeholder="John Smith" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email Address *</Label>
+                      <Input id="email" name="email" type="email" placeholder="john@example.com" required />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="state">State & Council *</Label>
-                    <Input id="state" placeholder="VIC - Melbourne City" required />
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Phone (Optional)</Label>
+                      <Input id="phone" name="phone" type="tel" placeholder="0400 000 000" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="state">State & Council *</Label>
+                      <Input id="state" name="state" placeholder="VIC - Melbourne City" required />
+                    </div>
                   </div>
-                </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="address">Property Address *</Label>
-                  <Input id="address" placeholder="123 Example Street, Suburb VIC 3000" required />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="address">Property Address *</Label>
+                    <Input id="address" name="address" placeholder="123 Example Street, Suburb VIC 3000" required />
+                  </div>
 
-                <Button type="submit" variant="accent" size="xl" className="w-full group">
-                  Submit Request
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                </Button>
+                  <Button type="submit" variant="accent" size="xl" className="w-full group" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        Submit Request
+                        <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </Button>
 
-                <p className="text-xs text-muted-foreground text-center">
-                  By submitting, you agree to our terms of service and privacy policy.
-                </p>
-              </form>
+                  <p className="text-xs text-muted-foreground text-center">
+                    By submitting, you agree to our terms of service and privacy policy.
+                  </p>
+                </form>
+              )}
             </motion.div>
           </div>
         </div>
