@@ -23,8 +23,8 @@ const Footer = () => {
                 <Shield className="w-6 h-6 text-accent-foreground" />
               </div>
               <div>
-                <span className="font-bold text-xl text-primary-foreground block">
-                  Council Rate Review
+              <span className="font-bold text-xl text-primary-foreground block">
+                  MyRatesCheck
                 </span>
                 <span className="text-primary-foreground/60 text-sm">
                   Fair valuations for every property owner
@@ -73,7 +73,7 @@ const Footer = () => {
           {/* Bottom */}
           <div className="border-t border-primary-foreground/10 pt-8 text-center">
             <p className="text-primary-foreground/50 text-sm">
-              © {new Date().getFullYear()} Council Valuation Support Service | All Rights Reserved
+              © {new Date().getFullYear()} MyRatesCheck
             </p>
           </div>
         </div>

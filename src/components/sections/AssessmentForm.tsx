@@ -1,28 +1,10 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Upload, ArrowRight, CheckCircle2, Shield, FileUp } from "lucide-react";
+import { ArrowRight, CheckCircle2, Shield } from "lucide-react";
 
 const AssessmentForm = () => {
-  const [files, setFiles] = useState<{ rates: File | null; photos: File[] }>({
-    rates: null,
-    photos: []
-  });
-
-  const handleRatesUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      setFiles(prev => ({ ...prev, rates: e.target.files![0] }));
-    }
-  };
-
-  const handlePhotosUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFiles(prev => ({ ...prev, photos: Array.from(e.target.files!) }));
-    }
-  };
-
   return (
     <section id="assessment-form" className="py-24 bg-secondary/50">
       <div className="container mx-auto px-4">
@@ -39,12 +21,11 @@ const AssessmentForm = () => {
                 Get Started
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">
-                Start Your $10 Assessment Today
+                Request Your Free Assessment
               </h2>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Fill out the form with your details and upload your rates notice. 
-                We'll review your valuation and get back to you within a few days 
-                with clear advice on your options.
+                Fill out the form with your details and we'll get back to you 
+                within a few days with clear advice on your options.
               </p>
 
               {/* What happens next */}
@@ -107,61 +88,8 @@ const AssessmentForm = () => {
                   <Input id="address" placeholder="123 Example Street, Suburb VIC 3000" required />
                 </div>
 
-                {/* File uploads */}
-                <div className="space-y-2">
-                  <Label>Upload Rates / Valuation Notice (PDF/JPG) *</Label>
-                  <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer bg-secondary/50 hover:bg-secondary transition-colors">
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      {files.rates ? (
-                        <>
-                          <FileUp className="w-8 h-8 mb-2 text-accent" />
-                          <p className="text-sm text-foreground font-medium">{files.rates.name}</p>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
-                          <p className="text-sm text-muted-foreground">
-                            Click to upload or drag and drop
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={handleRatesUpload}
-                    />
-                  </label>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Upload Property Photos (Optional)</Label>
-                  <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-border rounded-xl cursor-pointer bg-secondary/50 hover:bg-secondary transition-colors">
-                    <div className="flex flex-col items-center justify-center">
-                      {files.photos.length > 0 ? (
-                        <p className="text-sm text-foreground font-medium">
-                          {files.photos.length} file(s) selected
-                        </p>
-                      ) : (
-                        <>
-                          <Upload className="w-6 h-6 mb-1 text-muted-foreground" />
-                          <p className="text-sm text-muted-foreground">Add photos showing condition</p>
-                        </>
-                      )}
-                    </div>
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      multiple
-                      onChange={handlePhotosUpload}
-                    />
-                  </label>
-                </div>
-
                 <Button type="submit" variant="accent" size="xl" className="w-full group">
-                  Submit & Pay $10
+                  Submit Request
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Button>
 

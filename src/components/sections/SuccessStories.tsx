@@ -3,7 +3,7 @@ import { MapPin, TrendingDown, Quote } from "lucide-react";
 
 const stories = [
   {
-    location: "Melbourne Suburb",
+    location: "Truganina, VIC",
     type: "Residential Property",
     original: "$920,000",
     revised: "$810,000",
@@ -11,7 +11,7 @@ const stories = [
     description: "Council valuation was based on superior comparable sales that didn't reflect the property's actual condition."
   },
   {
-    location: "Inner City",
+    location: "Kellyville, NSW",
     type: "Investor Property",
     original: "$1,150,000",
     revised: "$980,000",

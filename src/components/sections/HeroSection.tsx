@@ -83,13 +83,12 @@ const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            <Button variant="hero" size="xl" className="group">
-              Get a $10 Valuation Check
-              <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-            </Button>
-            <Button variant="heroOutline" size="xl">
-              Learn How It Works
-            </Button>
+            <a href="#how-it-works">
+              <Button variant="hero" size="xl" className="group">
+                Learn How It Works
+                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+              </Button>
+            </a>
           </motion.div>
 
           {/* Trust badges */}
