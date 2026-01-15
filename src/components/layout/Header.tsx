@@ -21,7 +21,7 @@ const Header = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <a href="/" className="flex items-center gap-2">
-            <img src={logoImage} alt="MyRatesCheck" className="w-10 h-10 rounded-lg" />
+            <img src={logoImage} alt="MyRatesCheck" className="w-10 h-10 rounded-lg dark:brightness-150 dark:contrast-125" />
             <span className="font-bold text-lg text-foreground hidden sm:block">
               MyRatesCheck
             </span>

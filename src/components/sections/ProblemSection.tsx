@@ -32,14 +32,14 @@ const ProblemSection = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-destructive/10 text-destructive mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-destructive/10 text-destructive dark:text-red-400 mb-6">
                 <AlertTriangle className="w-4 h-4" />
                 <span className="text-sm font-medium">The Problem</span>
               </div>
               
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">
                 Most Property Owners Never Question Their{" "}
-                <span className="text-destructive">Council Valuation</span>
+                <span className="text-destructive dark:text-red-400">Council Valuation</span>
               </h2>
               
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
