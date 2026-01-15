@@ -16,7 +16,7 @@ const pricingTiers = [
   {
     service: "Counter Submission",
     price: "$15",
-    description: "If required — revised case based on valuer response"
+    description: "Valuation renegotiation support and counter-offer submission (after valuer responds)"
   }
 ];
 
