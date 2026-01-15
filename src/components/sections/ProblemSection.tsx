@@ -73,7 +73,7 @@ const ProblemSection = () => {
                 >
                   <div className="flex items-start gap-4">
                     <div className="p-3 rounded-xl bg-secondary">
-                      <problem.icon className="w-6 h-6 text-primary" />
+                      <problem.icon className="w-6 h-6 text-primary dark:text-white" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-foreground mb-1">
