@@ -12,10 +12,6 @@ const faqs = [
     answer: "No. Council valuations are used solely for calculating rates and are not market selling prices. They have no direct impact on what you can sell your property for."
   },
   {
-    question: "Is this legal?",
-    answer: "Absolutely. All councils and valuation authorities provide a formal objection process. Property owners have a legal right to challenge their valuations with proper evidence."
-  },
-  {
     question: "How long does the process take?",
     answer: "Typically 4–12 weeks depending on the council and their current workload. We'll keep you informed throughout the process."
   },
