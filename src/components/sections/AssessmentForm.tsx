@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +16,54 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const australianStates = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"];
+const australianStates = [
+  { value: "NSW", label: "New South Wales" },
+  { value: "VIC", label: "Victoria" },
+  { value: "QLD", label: "Queensland" },
+  { value: "WA", label: "Western Australia" },
+  { value: "SA", label: "South Australia" },
+  { value: "TAS", label: "Tasmania" },
+  { value: "ACT", label: "Australian Capital Territory" },
+  { value: "NT", label: "Northern Territory" },
+];
+
+const councilsByState: Record<string, string[]> = {
+  NSW: ["Sydney City", "Parramatta", "Blacktown", "Penrith", "Liverpool", "Canterbury-Bankstown", "Northern Beaches", "Central Coast", "Wollongong", "Newcastle"],
+  VIC: ["Melbourne City", "Greater Geelong", "Casey", "Wyndham", "Monash", "Boroondara", "Brimbank", "Moreland", "Darebin", "Knox"],
+  QLD: ["Brisbane City", "Gold Coast", "Sunshine Coast", "Moreton Bay", "Logan", "Ipswich", "Cairns", "Townsville", "Redland", "Toowoomba"],
+  WA: ["Perth City", "Stirling", "Joondalup", "Wanneroo", "Gosnells", "Rockingham", "Canning", "Cockburn", "Mandurah", "Fremantle"],
+  SA: ["Adelaide City", "Charles Sturt", "Onkaparinga", "Salisbury", "Tea Tree Gully", "Marion", "Port Adelaide Enfield", "Playford", "Mitcham", "West Torrens"],
+  TAS: ["Hobart City", "Launceston", "Glenorchy", "Clarence", "Devonport", "Burnie", "Kingborough", "Central Coast", "Brighton", "Huon Valley"],
+  ACT: ["Canberra Central", "Belconnen", "Gungahlin", "Tuggeranong", "Woden Valley", "Weston Creek", "Molonglo Valley"],
+  NT: ["Darwin City", "Palmerston", "Alice Springs", "Katherine", "Litchfield", "Tennant Creek"],
+};
+
+// Sample Australian addresses for autocomplete
+const sampleAddresses = [
+  "1 George Street, Sydney NSW 2000",
+  "100 Collins Street, Melbourne VIC 3000",
+  "1 William Street, Brisbane QLD 4000",
+  "1 St Georges Terrace, Perth WA 6000",
+  "1 King William Street, Adelaide SA 5000",
+  "1 Elizabeth Street, Hobart TAS 7000",
+  "1 London Circuit, Canberra ACT 2600",
+  "1 Smith Street, Darwin NT 0800",
+  "42 Oxford Street, Sydney NSW 2010",
+  "200 Queen Street, Melbourne VIC 3000",
+  "50 Ann Street, Brisbane QLD 4000",
+  "123 Main Road, Blacktown NSW 2148",
+  "456 High Street, Kew VIC 3101",
+  "789 Pacific Highway, Chatswood NSW 2067",
+  "321 Chapel Street, Prahran VIC 3181",
+];
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
@@ -26,15 +72,12 @@ const formSchema = z.object({
     .string()
     .regex(/^(\+61|0)[2-478](\d{8}|\d{4}\s?\d{4})$|^(\+61|0)4\d{2}\s?\d{3}\s?\d{3}$|^(\+61|0)4\d{8}$/, 
       "Please enter a valid Australian phone number (e.g., 0400 000 000 or 02 1234 5678)"),
-  state: z.string().min(2, "Please enter your state and council"),
+  state: z.string().min(1, "Please select your state"),
+  council: z.string().min(1, "Please select your council"),
   address: z
     .string()
     .min(10, "Please enter a complete address")
-    .max(200, "Address is too long")
-    .regex(
-      new RegExp(`^\\d+.*\\s+(${australianStates.join("|")})\\s+\\d{4}$`, "i"),
-      "Please enter a valid Australian address (e.g., 123 Example Street, Suburb VIC 3000)"
-    ),
+    .max(200, "Address is too long"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -42,6 +85,10 @@ type FormValues = z.infer<typeof formSchema>;
 const AssessmentForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [availableCouncils, setAvailableCouncils] = useState<string[]>([]);
+  const addressInputRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -51,16 +98,57 @@ const AssessmentForm = () => {
       email: "",
       phone: "",
       state: "",
+      council: "",
       address: "",
     },
   });
+
+  const selectedState = form.watch("state");
+
+  // Update councils when state changes
+  useEffect(() => {
+    if (selectedState) {
+      setAvailableCouncils(councilsByState[selectedState] || []);
+      form.setValue("council", ""); // Reset council when state changes
+    }
+  }, [selectedState, form]);
+
+  // Handle address input change for autocomplete
+  const handleAddressChange = (value: string) => {
+    form.setValue("address", value);
+    
+    if (value.length >= 3) {
+      const filtered = sampleAddresses.filter(addr => 
+        addr.toLowerCase().includes(value.toLowerCase())
+      );
+      setAddressSuggestions(filtered.slice(0, 5));
+      setShowSuggestions(filtered.length > 0);
+    } else {
+      setShowSuggestions(false);
+    }
+  };
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (addressInputRef.current && !addressInputRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
 
     try {
       const { error } = await supabase.functions.invoke('submit-form', {
-        body: data,
+        body: {
+          ...data,
+          state: `${data.state} - ${data.council}`,
+        },
       });
 
       if (error) {
@@ -85,7 +173,7 @@ const AssessmentForm = () => {
   };
 
   return (
-    <section id="assessment-form" className="py-24 bg-secondary/50">
+    <section id="assessment-form" className="py-24 bg-secondary/50 transition-colors duration-300">
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-start">
@@ -133,7 +221,7 @@ const AssessmentForm = () => {
 
             {/* Right - Form */}
             <motion.div
-              className="bg-card rounded-3xl border border-border shadow-xl p-8"
+              className="bg-card rounded-3xl border border-border shadow-xl p-8 transition-colors duration-300"
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -181,29 +269,69 @@ const AssessmentForm = () => {
                       />
                     </div>
 
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone *</FormLabel>
+                          <FormControl>
+                            <Input type="tel" placeholder="0400 000 000" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <div className="grid sm:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
-                        name="phone"
+                        name="state"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Phone *</FormLabel>
-                            <FormControl>
-                              <Input type="tel" placeholder="0400 000 000" {...field} />
-                            </FormControl>
+                            <FormLabel>State *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select state" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {australianStates.map((state) => (
+                                  <SelectItem key={state.value} value={state.value}>
+                                    {state.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                       <FormField
                         control={form.control}
-                        name="state"
+                        name="council"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>State & Council *</FormLabel>
-                            <FormControl>
-                              <Input placeholder="VIC - Melbourne City" {...field} />
-                            </FormControl>
+                            <FormLabel>Council *</FormLabel>
+                            <Select 
+                              onValueChange={field.onChange} 
+                              value={field.value}
+                              disabled={!selectedState}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder={selectedState ? "Select council" : "Select state first"} />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {availableCouncils.map((council) => (
+                                  <SelectItem key={council} value={council}>
+                                    {council}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -216,9 +344,38 @@ const AssessmentForm = () => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Property Address *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="123 Example Street, Suburb VIC 3000" {...field} />
-                          </FormControl>
+                          <div ref={addressInputRef} className="relative">
+                            <FormControl>
+                              <Input 
+                                placeholder="Start typing your address..."
+                                {...field}
+                                onChange={(e) => handleAddressChange(e.target.value)}
+                                onFocus={() => {
+                                  if (field.value.length >= 3 && addressSuggestions.length > 0) {
+                                    setShowSuggestions(true);
+                                  }
+                                }}
+                                autoComplete="off"
+                              />
+                            </FormControl>
+                            {showSuggestions && (
+                              <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg overflow-hidden">
+                                {addressSuggestions.map((suggestion, index) => (
+                                  <button
+                                    key={index}
+                                    type="button"
+                                    className="w-full px-4 py-3 text-left text-sm hover:bg-accent/10 transition-colors border-b border-border last:border-b-0"
+                                    onClick={() => {
+                                      form.setValue("address", suggestion);
+                                      setShowSuggestions(false);
+                                    }}
+                                  >
+                                    {suggestion}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}

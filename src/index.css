@@ -67,38 +67,38 @@
   }
 
   .dark {
-    --background: 222 47% 6%;
+    --background: 220 20% 10%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 8%;
+    --card: 220 20% 13%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 8%;
+    --popover: 220 20% 13%;
     --popover-foreground: 210 40% 98%;
-    --primary: 168 76% 42%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 33% 17%;
+    --primary: 220 20% 18%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 220 18% 16%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
+    --muted: 220 18% 16%;
     --muted-foreground: 215 20% 65%;
-    --accent: 168 76% 42%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 168 76% 46%;
+    --accent-foreground: 220 20% 10%;
     --success: 158 64% 42%;
     --success-foreground: 0 0% 100%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 168 76% 42%;
-    --gradient-hero: linear-gradient(135deg, hsl(222 47% 8%) 0%, hsl(222 47% 12%) 50%, hsl(210 40% 15%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(168 76% 42%) 0%, hsl(168 84% 35%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(222 47% 10%) 0%, hsl(222 47% 8%) 100%);
-    --sidebar-background: 240 5.9% 10%;
+    --border: 220 18% 20%;
+    --input: 220 18% 20%;
+    --ring: 168 76% 46%;
+    --gradient-hero: linear-gradient(135deg, hsl(220 20% 12%) 0%, hsl(220 25% 16%) 50%, hsl(210 30% 18%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(168 76% 46%) 0%, hsl(168 84% 38%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(220 20% 15%) 0%, hsl(220 20% 12%) 100%);
+    --sidebar-background: 220 20% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary: 168 76% 46%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent: 220 18% 16%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 168 76% 42%;
+    --sidebar-border: 220 18% 20%;
+    --sidebar-ring: 168 76% 46%;
   }
 }
 
