@@ -12,27 +12,25 @@ const HeroSection = () => {
         style={{ backgroundImage: `url(${heroBackground})` }}
       />
       
-      {/* Dark overlay for text readability */}
-      <div className="absolute inset-0 bg-primary/80" />
+      {/* Dark overlay for text readability - adjusted for dark mode */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900/90 via-slate-800/85 to-slate-900/90 dark:from-slate-950/95 dark:via-slate-900/90 dark:to-slate-950/95" />
       
       {/* Background pattern */}
-      <div className="absolute inset-0 opacity-10">
+      <div className="absolute inset-0 opacity-10 dark:opacity-5">
         <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)`,
+          backgroundImage: `radial-gradient(circle at 1px 1px, rgba(255,255,255,0.3) 1px, transparent 0)`,
           backgroundSize: '40px 40px'
         }} />
       </div>
       
       {/* Floating decorative elements */}
       <motion.div
-        className="absolute top-20 right-[15%] w-64 h-64 rounded-full blur-3xl"
-        style={{ backgroundColor: 'hsl(var(--accent) / 0.15)' }}
+        className="absolute top-20 right-[15%] w-64 h-64 rounded-full blur-3xl bg-accent/20 dark:bg-accent/10"
         animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
-        className="absolute bottom-20 left-[10%] w-96 h-96 rounded-full blur-3xl"
-        style={{ backgroundColor: 'hsl(var(--accent) / 0.1)' }}
+        className="absolute bottom-20 left-[10%] w-96 h-96 rounded-full blur-3xl bg-accent/15 dark:bg-accent/8"
         animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -46,17 +44,16 @@ const HeroSection = () => {
             transition={{ duration: 0.6 }}
             className="mb-8"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full backdrop-blur-sm border" style={{ backgroundColor: 'hsl(var(--primary-foreground) / 0.1)', borderColor: 'hsl(var(--primary-foreground) / 0.2)' }}>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full backdrop-blur-sm border bg-white/10 border-white/20 dark:bg-white/5 dark:border-white/10">
               <Shield className="w-4 h-4 text-accent" />
-              <span className="text-sm font-medium" style={{ color: 'hsl(var(--primary-foreground) / 0.9)' }}>
+              <span className="text-sm font-medium text-white/90">
                 No Win, No Fee — 100% Refund Guarantee
               </span>
             </div>
           </motion.div>
 
           <motion.h1
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight text-balance"
-            style={{ color: 'hsl(var(--primary-foreground))' }}
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight text-balance text-white"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
@@ -67,8 +64,7 @@ const HeroSection = () => {
           </motion.h1>
 
           <motion.p
-            className="text-lg sm:text-xl mb-10 max-w-2xl mx-auto leading-relaxed"
-            style={{ color: 'hsl(var(--primary-foreground) / 0.8)' }}
+            className="text-lg sm:text-xl mb-10 max-w-2xl mx-auto leading-relaxed text-white/80"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -98,15 +94,15 @@ const HeroSection = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.5 }}
           >
-            <div className="flex items-center gap-2" style={{ color: 'hsl(var(--primary-foreground) / 0.7)' }}>
+            <div className="flex items-center gap-2 text-white/70">
               <CheckCircle2 className="w-5 h-5 text-accent" />
               <span className="text-sm">No Win, No Fee</span>
             </div>
-            <div className="flex items-center gap-2" style={{ color: 'hsl(var(--primary-foreground) / 0.7)' }}>
+            <div className="flex items-center gap-2 text-white/70">
               <CheckCircle2 className="w-5 h-5 text-accent" />
               <span className="text-sm">100% Refund if Unsuccessful</span>
             </div>
-            <div className="flex items-center gap-2" style={{ color: 'hsl(var(--primary-foreground) / 0.7)' }}>
+            <div className="flex items-center gap-2 text-white/70">
               <CheckCircle2 className="w-5 h-5 text-accent" />
               <span className="text-sm">Maximum $40 Total</span>
             </div>
@@ -115,7 +111,7 @@ const HeroSection = () => {
       </div>
 
       {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32" style={{ background: 'linear-gradient(to top, hsl(var(--background)), transparent)' }} />
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
     </section>
   );
 };
