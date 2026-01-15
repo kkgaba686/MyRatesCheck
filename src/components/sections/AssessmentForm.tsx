@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,24 +46,6 @@ const councilsByState: Record<string, string[]> = {
   NT: ["Darwin City", "Palmerston", "Alice Springs", "Katherine", "Litchfield", "Tennant Creek"],
 };
 
-// Sample Australian addresses for autocomplete
-const sampleAddresses = [
-  "1 George Street, Sydney NSW 2000",
-  "100 Collins Street, Melbourne VIC 3000",
-  "1 William Street, Brisbane QLD 4000",
-  "1 St Georges Terrace, Perth WA 6000",
-  "1 King William Street, Adelaide SA 5000",
-  "1 Elizabeth Street, Hobart TAS 7000",
-  "1 London Circuit, Canberra ACT 2600",
-  "1 Smith Street, Darwin NT 0800",
-  "42 Oxford Street, Sydney NSW 2010",
-  "200 Queen Street, Melbourne VIC 3000",
-  "50 Ann Street, Brisbane QLD 4000",
-  "123 Main Road, Blacktown NSW 2148",
-  "456 High Street, Kew VIC 3101",
-  "789 Pacific Highway, Chatswood NSW 2067",
-  "321 Chapel Street, Prahran VIC 3181",
-];
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
@@ -76,7 +58,7 @@ const formSchema = z.object({
   council: z.string().min(1, "Please select your council"),
   address: z
     .string()
-    .min(10, "Please enter a complete address")
+    .min(1, "Please enter your property address")
     .max(200, "Address is too long"),
 });
 
@@ -85,10 +67,7 @@ type FormValues = z.infer<typeof formSchema>;
 const AssessmentForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [availableCouncils, setAvailableCouncils] = useState<string[]>([]);
-  const addressInputRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -113,32 +92,6 @@ const AssessmentForm = () => {
     }
   }, [selectedState, form]);
 
-  // Handle address input change for autocomplete
-  const handleAddressChange = (value: string) => {
-    form.setValue("address", value);
-    
-    if (value.length >= 3) {
-      const filtered = sampleAddresses.filter(addr => 
-        addr.toLowerCase().includes(value.toLowerCase())
-      );
-      setAddressSuggestions(filtered.slice(0, 5));
-      setShowSuggestions(filtered.length > 0);
-    } else {
-      setShowSuggestions(false);
-    }
-  };
-
-  // Close suggestions when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (addressInputRef.current && !addressInputRef.current.contains(event.target as Node)) {
-        setShowSuggestions(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
@@ -344,38 +297,12 @@ const AssessmentForm = () => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Property Address *</FormLabel>
-                          <div ref={addressInputRef} className="relative">
-                            <FormControl>
-                              <Input 
-                                placeholder="Start typing your address..."
-                                {...field}
-                                onChange={(e) => handleAddressChange(e.target.value)}
-                                onFocus={() => {
-                                  if (field.value.length >= 3 && addressSuggestions.length > 0) {
-                                    setShowSuggestions(true);
-                                  }
-                                }}
-                                autoComplete="off"
-                              />
-                            </FormControl>
-                            {showSuggestions && (
-                              <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg overflow-hidden">
-                                {addressSuggestions.map((suggestion, index) => (
-                                  <button
-                                    key={index}
-                                    type="button"
-                                    className="w-full px-4 py-3 text-left text-sm hover:bg-accent/10 transition-colors border-b border-border last:border-b-0"
-                                    onClick={() => {
-                                      form.setValue("address", suggestion);
-                                      setShowSuggestions(false);
-                                    }}
-                                  >
-                                    {suggestion}
-                                  </button>
-                                ))}
-                              </div>
-                            )}
-                          </div>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter your property address"
+                              {...field}
+                            />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
