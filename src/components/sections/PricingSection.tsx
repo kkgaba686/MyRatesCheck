@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 const pricingTiers = [
   {
     service: "Initial Valuation Assessment",
-    price: "$10",
+    price: "$25",
     description: "Expert review of your council valuation with savings estimate"
   },
   {
     service: "Objection Preparation",
-    price: "$15",
+    price: "$25",
     description: "Full structured objection case with comparable sales evidence"
   },
   {
@@ -40,7 +40,7 @@ const PricingSection = () => {
               Simple, Transparent Pricing
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Pay only for what you need. Maximum total cost is just $40, 
+              Pay only for what you need. Maximum total cost is just $65, 
               with a full refund if no valuation reduction is achieved.
             </p>
           </motion.div>
@@ -102,7 +102,7 @@ const PricingSection = () => {
                     </p>
                   </div>
                 </div>
-                <span className="text-4xl font-bold text-accent">$40</span>
+                <span className="text-4xl font-bold text-accent">$65</span>
               </div>
             </div>
           </motion.div>
