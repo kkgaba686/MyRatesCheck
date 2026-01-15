@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Shield } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import logoImage from "/favicon.png";
 
 const navLinks = [
   { label: "How It Works", href: "#how-it-works" },
@@ -19,9 +20,7 @@ const Header = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <a href="/" className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-accent">
-              <Shield className="w-5 h-5 text-accent-foreground" />
-            </div>
+            <img src={logoImage} alt="MyRatesCheck" className="w-10 h-10 rounded-lg" />
             <span className="font-bold text-lg text-foreground hidden sm:block">
               MyRatesCheck
             </span>
