@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,46 +16,63 @@ serve(async (req) => {
     const { name, email, phone, state, address } = await req.json()
 
     // Validate required fields
-    if (!name || !email || !state || !address) {
+    if (!name || !email || !phone || !state || !address) {
       return new Response(
         JSON.stringify({ error: 'Missing required fields' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
-    const webhookUrl = Deno.env.get('GOOGLE_SHEET_WEBHOOK_URL')
-    
-    if (!webhookUrl) {
-      console.error('GOOGLE_SHEET_WEBHOOK_URL not configured')
+    // Save to Supabase database
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+    const { error: dbError } = await supabase
+      .from('form_submissions')
+      .insert({
+        name,
+        email,
+        phone,
+        state,
+        address,
+      })
+
+    if (dbError) {
+      console.error('Database insert error:', dbError)
       return new Response(
-        JSON.stringify({ error: 'Webhook not configured' }),
+        JSON.stringify({ error: 'Failed to save to database' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
-    // Send data to Google Sheets webhook
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name,
-        email,
-        phone: phone || '',
-        state,
-        address,
-        timestamp: new Date().toISOString(),
-      }),
-    })
+    // Also send to Google Sheets webhook if configured
+    const webhookUrl = Deno.env.get('GOOGLE_SHEET_WEBHOOK_URL')
+    
+    if (webhookUrl) {
+      try {
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            state,
+            address,
+            timestamp: new Date().toISOString(),
+          }),
+        })
 
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Google Sheets webhook error:', errorText)
-      return new Response(
-        JSON.stringify({ error: 'Failed to save to Google Sheets' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+        if (!response.ok) {
+          console.error('Google Sheets webhook error:', await response.text())
+          // Don't fail the request if Google Sheets fails - data is already in database
+        }
+      } catch (webhookError) {
+        console.error('Google Sheets webhook error:', webhookError)
+      }
     }
 
     return new Response(
